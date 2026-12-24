@@ -5,6 +5,7 @@ from pathlib import Path
 import joblib
 
 from .feature_extraction import feature_vector
+from .link_features import phishing_probability
 
 _cache = {}
 
@@ -37,9 +38,12 @@ def predict_url(url, model_path):
     bundle = load_bundle(model_path)
     if bundle is None:
         return None
-    model = bundle["model"]
-    X = [feature_vector(url)]  # same order as bundle['feature_names']
-    p = float(model.predict_proba(X)[0][list(model.classes_).index(1)])
+    if bundle.get("version") == 2:
+        p = float(phishing_probability(bundle, [url])[0])
+    else:
+        model = bundle["model"]
+        X = [feature_vector(url)]  # same order as bundle['feature_names']
+        p = float(model.predict_proba(X)[0][list(model.classes_).index(1)])
     return {
         "label": "phishing" if p >= 0.5 else "legitimate",
         "phishing_probability": p,

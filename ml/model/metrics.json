@@ -1,108 +1,157 @@
 {
-  "trained_at_utc": "2026-12-22T16:19:07+00:00",
-  "dataset_file": "phiusiil_cleaned.csv",
-  "dataset_is_synthetic_demo": false,
+  "trained_at_utc": "2026-12-24T07:31:17+00:00",
+  "selected_model": "Gradient boosting + letter patterns",
   "label_convention": "0=legitimate, 1=phishing",
-  "source_labels_inverted": true,
-  "rows_raw": 235370,
-  "rows_after_cleaning": 235152,
-  "invalid_urls_removed": 0,
-  "duplicates_removed": 218,
-  "total_records_used": 235152,
-  "train_size": 188569,
-  "test_size": 46583,
-  "unique_registered_domains": 197709,
-  "train_domains": 158167,
-  "test_domains": 39542,
-  "domain_overlap": 0,
-  "class_counts_total": {
-    "legitimate": 134850,
-    "phishing": 100302
-  },
-  "split": "GroupShuffleSplit by registered domain, 80/20, seed 42",
-  "cross_validation": "StratifiedGroupKFold, 5 folds, grouped by registered domain",
-  "selected_model": "RandomForest",
-  "models": {
-    "RandomForest": {
-      "cv_f1_mean": 0.9952,
-      "cv_f1_std": 0.0006,
-      "cv_f1_folds": [
-        0.996,
-        0.9949,
-        0.9956,
-        0.9944,
-        0.9949
-      ],
-      "test": {
-        "accuracy": 0.9962,
-        "precision": 0.9984,
-        "recall": 0.9925,
-        "f1": 0.9954,
-        "confusion_matrix": [
-          [
-            27075,
-            31
-          ],
-          [
-            147,
-            19330
-          ]
-        ]
-      }
-    },
-    "LogisticRegression": {
-      "cv_f1_mean": 0.9857,
-      "cv_f1_std": 0.0079,
-      "cv_f1_folds": [
-        0.9878,
-        0.9883,
-        0.9907,
-        0.9916,
-        0.9701
-      ],
-      "test": {
-        "accuracy": 0.9819,
-        "precision": 0.9985,
-        "recall": 0.9583,
-        "f1": 0.978,
-        "confusion_matrix": [
-          [
-            27078,
-            28
-          ],
-          [
-            813,
-            18664
-          ]
-        ]
-      }
-    }
+  "training_links": 422089,
+  "training_websites": 229985,
+  "training_counts": {
+    "safe_phiusiil": 133544,
+    "safe_wikipedia": 194540,
+    "phishing_phiusiil": 94005
   },
   "features": [
-    "url_length",
-    "domain_length",
-    "path_length",
-    "num_dots",
-    "num_hyphens",
-    "num_special_chars",
-    "num_digits",
-    "digit_ratio_domain",
-    "domain_entropy",
-    "has_ip",
-    "uses_https",
-    "suspicious_keyword_count",
-    "is_shortener",
+    "host_length",
+    "host_entropy",
+    "host_digits",
+    "host_digit_ratio",
+    "host_hyphens",
     "num_subdomains",
-    "has_at",
-    "has_double_slash_redirect",
-    "num_query_params",
+    "longest_label",
+    "name_length",
+    "vowel_ratio",
+    "has_ip",
     "has_punycode",
+    "is_shortener",
     "suspicious_tld",
-    "brand_mismatch"
+    "tld_length",
+    "free_hosting",
+    "has_port",
+    "has_at",
+    "brand_in_host",
+    "brand_in_path",
+    "keywords_in_host",
+    "keywords_in_path",
+    "path_length",
+    "path_depth",
+    "path_digits",
+    "path_entropy",
+    "path_hyphens",
+    "longest_path_part",
+    "path_special_chars",
+    "percent_codes",
+    "script_extension",
+    "html_extension",
+    "wordpress_folder",
+    "hidden_folder",
+    "double_slash",
+    "long_hex",
+    "num_query_params",
+    "query_length"
   ],
-  "confusion_matrix_labels": [
-    "legitimate",
-    "phishing"
-  ],
-  "final_model_training": "Selected model refitted on the complete dataset after holdout evaluation."
+  "letter_groups": "3-4 characters",
+  "test_set": "Hannousse & Yahiouche benchmark, test part; none of its websites were used for training",
+  "test_links": 3750,
+  "test": {
+    "safe_links": 1882,
+    "phishing_links": 1868,
+    "false_alarm_rate": 0.1328,
+    "accuracy": 0.8611,
+    "precision": 0.8646,
+    "recall": 0.8549,
+    "confusion_matrix": [
+      [
+        1632,
+        250
+      ],
+      [
+        271,
+        1597
+      ]
+    ],
+    "f1": 0.8598,
+    "ranking_auc": 0.9307
+  },
+  "old_model_same_test": {
+    "safe_links": 1882,
+    "phishing_links": 1868,
+    "false_alarm_rate": 0.9936,
+    "accuracy": 0.4997,
+    "precision": 0.4989,
+    "recall": 0.9968,
+    "confusion_matrix": [
+      [
+        12,
+        1870
+      ],
+      [
+        6,
+        1862
+      ]
+    ],
+    "f1": 0.665,
+    "ranking_auc": 0.5089
+  },
+  "test_by_shape": {
+    "home": {
+      "safe_links": 697,
+      "phishing_links": 334,
+      "false_alarm_rate": 0.1966,
+      "accuracy": 0.84,
+      "precision": 0.6907,
+      "recall": 0.9162,
+      "confusion_matrix": [
+        [
+          560,
+          137
+        ],
+        [
+          28,
+          306
+        ]
+      ],
+      "f1": 0.7876,
+      "ranking_auc": 0.9195
+    },
+    "path": {
+      "safe_links": 1123,
+      "phishing_links": 1096,
+      "false_alarm_rate": 0.0917,
+      "accuracy": 0.8725,
+      "precision": 0.8989,
+      "recall": 0.8358,
+      "confusion_matrix": [
+        [
+          1020,
+          103
+        ],
+        [
+          180,
+          916
+        ]
+      ],
+      "f1": 0.8662,
+      "ranking_auc": 0.948
+    },
+    "query": {
+      "safe_links": 62,
+      "phishing_links": 438,
+      "false_alarm_rate": 0.1613,
+      "accuracy": 0.854,
+      "precision": 0.974,
+      "recall": 0.8562,
+      "confusion_matrix": [
+        [
+          52,
+          10
+        ],
+        [
+          63,
+          375
+        ]
+      ],
+      "f1": 0.9113,
+      "ranking_auc": 0.9251
+    }
+  },
+  "note": "Settings were chosen on the benchmark's other part. Benchmark results do not guarantee real-world performance."
 }

@@ -1,8 +1,10 @@
-PhiUSIIL dataset, held-out test set of 46,583 URLs, no registered domain shared with training. Source: `ml/model/metrics.json`.
+Independent test: 3,750 links from the Hannousse & Yahiouche benchmark; none of its websites were used for training. Source: `ml/model/metrics.json`.
 
-| Model | CV F1 | Accuracy | Precision | Recall | F1 | Confusion matrix [[TN,FP],[FN,TP]] |
-|---|---|---|---|---|---|---|
-| RandomForest (selected) | 0.9952 | 0.9962 | 0.9984 | 0.9925 | 0.9954 | [[27075, 31], [147, 19330]] |
-| LogisticRegression | 0.9857 | 0.9819 | 0.9985 | 0.9583 | 0.978 | [[27078, 28], [813, 18664]] |
+| Model | Accuracy | Safe links wrongly flagged | Phishing caught | Precision | F1 |
+|---|---|---|---|---|---|
+| **Current: gradient boosting + letter patterns** | 86.1% | 13.3% | 85.5% | 86.5% | 86.0% |
+| Previous: Random Forest | 50.0% | 99.4% | 99.7% | 49.9% | 66.5% |
 
-These are benchmark results and do not guarantee real-world performance. See *Known limitations* in the README.
+Confusion matrices [[TN, FP], [FN, TP]]: current [[1632, 250], [271, 1597]], previous [[12, 1870], [6, 1862]].
+
+The previous model's 99.62% was measured on its own dataset, where a one-line rule scores 99.73%. Benchmark results do not guarantee real-world performance. See *Known limitations* in the README.

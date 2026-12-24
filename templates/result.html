@@ -20,10 +20,14 @@
     <span class="muted">{% if inv.ml_probability is not none %}P(phishing) = {{ '%.1f'|format(inv.ml_probability*100) }}%{% else %}No trained model{% endif %}</span></div>
   <div class="card stat"><small>Heuristic indicator score</small><b>{{ inv.heuristic_score }}<i>/100</i></b><span class="muted">rule-based, explainable</span></div>
 </div>
+{% if earlier_model %}
+<div class="alert alert-warning"><b>This result came from an earlier model.</b>
+  <a href="{{ url_for('investigation.investigate') }}">Check the link again</a> for an updated result.</div>
+{% endif %}
 {% if inv.ml_label == 'phishing' and inv.heuristic_score < 25 %}
 <div class="alert alert-warning"><b>Unconfirmed: the model and the rules disagree.</b>
-  The model predicts phishing, but the rule checks found few warning signs. This model often marks ordinary links as phishing
-  when they contain a path, end with a slash or do not start with www. Check the address through an official channel before deciding.</div>
+  The model predicts phishing, but the rule checks found few warning signs. The model can be wrong about ordinary links,
+  especially real login and bank pages. Check the address through an official channel before deciding.</div>
 {% endif %}
 <div class="card"><h3>Why this score?</h3><p>{{ inv.explanation }}</p>
   <p class="muted small">ML probability and the heuristic score are different measures; the overall score blends them. Model confidence is an estimate, not proof.</p></div>

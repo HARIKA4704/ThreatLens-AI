@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}About the Platform, Model and Dataset{% endblock %}
-{% block description %}How ThreatLens AI analyses phishing links: the PhiUSIIL dataset, Random Forest model evaluation, risk scoring method, known limitations and attribution.{% endblock %}
+{% block description %}How ThreatLens AI analyses phishing links: the training data, independent model evaluation, risk scoring method, known limitations and attribution.{% endblock %}
 
 {% block content %}
 
@@ -94,63 +94,55 @@
         </div>
     </section>
 
-    {% if metrics %}
+    {% if metrics and metrics.test %}
 
-    <!-- DATASET -->
+    <!-- MODEL AND DATA -->
     <section class="about-section">
-        <h2>Dataset and Model Information</h2>
+        <h2>Model and Training Data</h2>
 
         <div class="about-info-grid">
 
             <div class="card">
-                <span class="about-label">DATASET</span>
-                <h3>PhiUSIIL</h3>
-                <p>UCI Phishing URL Dataset</p>
+                <span class="about-label">TRAINING LINKS</span>
+                <h3>{{ "{:,}".format(metrics.training_links) }}</h3>
+                <p>Safe and phishing addresses</p>
             </div>
 
             <div class="card">
-                <span class="about-label">PROCESSED RECORDS</span>
-                <h3>{{ "{:,}".format(metrics.get('total_records_used', 0)) }}</h3>
-                <p>Records used for training</p>
+                <span class="about-label">WEBSITES</span>
+                <h3>{{ "{:,}".format(metrics.training_websites) }}</h3>
+                <p>Different registered domains</p>
             </div>
 
             <div class="card">
-                <span class="about-label">REGISTERED DOMAINS</span>
-                <h3>{{ "{:,}".format(metrics.get('unique_registered_domains', 0)) }}</h3>
-                <p>Unique registered domains</p>
-            </div>
-
-            <div class="card">
-                <span class="about-label">URL FEATURES</span>
+                <span class="about-label">LINK FEATURES</span>
                 <h3>{{ metrics.features | length }}</h3>
-                <p>Extracted numerical features</p>
+                <p>Plus short letter patterns</p>
+            </div>
+
+            <div class="card">
+                <span class="about-label">INDEPENDENT TEST</span>
+                <h3>{{ "{:,}".format(metrics.test_links) }}</h3>
+                <p>Links from another source</p>
             </div>
 
         </div>
 
         <div class="card">
-            <h3>Dataset Details</h3>
-
+            <h3>How the model works</h3>
             <p>
-                <b>Dataset file:</b> {{ metrics.dataset_file }}
+                Two small models each give a phishing probability, and the average is used. A gradient boosting model reads
+                the structure of the link, and a linear model reads groups of three to four letters.
             </p>
-
             <p>
-                <b>Label convention:</b>
-                0 = Legitimate, 1 = Phishing
+                <code>http</code> or <code>https</code>, a leading <code>www.</code> and a final slash are ignored on purpose, so the
+                same website gets the same prediction however its address is typed.
             </p>
-
             <p>
-                <b>Dataset license:</b>
-                Creative Commons Attribution 4.0
-            </p>
-
-            <p>
-                <b>Dataset source:</b>
-                <a href="https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset"
-                   target="_blank" rel="noopener noreferrer">
-                    UCI Machine Learning Repository
-                </a>
+                <b>Training data:</b>
+                {{ "{:,}".format(metrics.training_counts.phishing_phiusiil) }} phishing links and
+                {{ "{:,}".format(metrics.training_counts.safe_phiusiil) }} home pages from PhiUSIIL, and
+                {{ "{:,}".format(metrics.training_counts.safe_wikipedia) }} ordinary links cited by Simple English Wikipedia.
             </p>
         </div>
     </section>
@@ -159,57 +151,34 @@
     <section class="about-section">
         <h2>Machine Learning Model Evaluation</h2>
 
-        {% if metrics.dataset_is_synthetic_demo %}
-        <div class="alert alert-warning">
-            This model uses synthetic demonstration data.
-            These evaluation metrics should not be interpreted
-            as real-world phishing detection performance.
-        </div>
-        {% else %}
         <p class="muted">
-            Evaluation results from the held-out test dataset.
-            These are benchmark results, not a guarantee of
-            real-world detection performance.
+            Results on a separate benchmark with {{ "{:,}".format(metrics.test_links) }} links. None of its websites were used for
+            training. These results do not guarantee real-world detection performance.
         </p>
-        {% endif %}
 
         <div class="card">
-            <p>
-                <b>Selected model:</b> {{ metrics.selected_model }}
-            </p>
-
-            <p>
-                <b>Training records:</b>
-                {{ "{:,}".format(metrics.train_size) }}
-            </p>
-
-            <p>
-                <b>Testing records:</b>
-                {{ "{:,}".format(metrics.test_size) }}
-            </p>
-
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
                             <th>Model</th>
-                            <th>CV F1</th>
                             <th>Accuracy</th>
+                            <th>Safe links wrongly flagged</th>
+                            <th>Phishing caught</th>
                             <th>Precision</th>
-                            <th>Recall</th>
-                            <th>Test F1</th>
+                            <th>F1</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        {% for name, model in metrics.models.items() %}
+                        {% for name, m in [(metrics.selected_model, metrics.test), ("Previous Random Forest", metrics.old_model_same_test)] if m %}
                         <tr>
                             <td>{{ name }}</td>
-                            <td>{{ "%.2f%%"|format(model.cv_f1_mean * 100) }}</td>
-                            <td>{{ "%.2f%%"|format(model.test.accuracy * 100) }}</td>
-                            <td>{{ "%.2f%%"|format(model.test.precision * 100) }}</td>
-                            <td>{{ "%.2f%%"|format(model.test.recall * 100) }}</td>
-                            <td>{{ "%.2f%%"|format(model.test.f1 * 100) }}</td>
+                            <td>{{ "%.1f%%"|format(m.accuracy * 100) }}</td>
+                            <td>{{ "%.1f%%"|format(m.false_alarm_rate * 100) }}</td>
+                            <td>{{ "%.1f%%"|format(m.recall * 100) }}</td>
+                            <td>{{ "%.1f%%"|format(m.precision * 100) }}</td>
+                            <td>{{ "%.1f%%"|format(m.f1 * 100) }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -217,35 +186,8 @@
             </div>
 
             <p class="muted small">
-                CV F1 represents mean cross-validation F1.
-                The other metrics are from the held-out test set.
-            </p>
-        </div>
-    </section>
-
-    <!-- TRAINING -->
-    <section class="about-section">
-        <h2>Training Methodology</h2>
-
-        <div class="card">
-            <ul>
-                <li>20 numerical URL features extracted.</li>
-                <li>80/20 training and testing split.</li>
-                <li>GroupShuffleSplit based on registered domains.</li>
-                <li>Five-fold StratifiedGroupKFold cross-validation.</li>
-                <li>Random Forest and Logistic Regression comparison.</li>
-                <li>Model selection based on cross-validation F1-score.</li>
-                <li>Selected model retrained using the complete dataset.</li>
-            </ul>
-
-            <p>
-                <b>Cross-validation:</b>
-                {{ metrics.cross_validation }}
-            </p>
-
-            <p>
-                <b>Training and testing domain overlap:</b>
-                {{ metrics.domain_overlap }}
+                The previous model scored 99.62% on its own dataset, but it called nearly every ordinary link phishing.
+                In that dataset every safe address was a plain home page, so the high score came from a shortcut.
             </p>
         </div>
     </section>
@@ -269,8 +211,8 @@
             <div class="card">
                 <h3>Machine Learning</h3>
                 <p>
-                    Random Forest classification using extracted
-                    URL features.
+                    Two combined models that read the structure
+                    and letter patterns of a link.
                 </p>
             </div>
 
@@ -312,10 +254,12 @@
                 <li>Performance depends on the dataset and its characteristics.</li>
                 <li>High benchmark accuracy does not guarantee detection of previously unseen phishing attacks.</li>
                 <li>
-                    <b>Known false positives:</b> every legitimate address in the training dataset is a plain
-                    <code>https://www.</code> home page. The model therefore often marks ordinary links as phishing
-                    when they contain a path, end with a slash or do not start with <code>www.</code>
-                    Compare the prediction with the rule-based warning signs before drawing a conclusion.
+                    <b>Known false positives:</b> about 13 in 100 safe links are still marked as phishing. Real login and bank
+                    pages are affected most, because phishing links imitate their wording.
+                </li>
+                <li>
+                    <b>Missed phishing:</b> about 15 in 100 phishing links are not recognised by the model. A low score is never
+                    proof that a link is safe.
                 </li>
                 <li>External threat-intelligence services are not enabled by default.</li>
             </ul>
@@ -334,7 +278,9 @@
         <div class="card">
             <p>
                 This project uses the PhiUSIIL Phishing URL Dataset
-                from the UCI Machine Learning Repository.
+                from the
+                <a href="https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset"
+                   target="_blank" rel="noopener noreferrer">UCI Machine Learning Repository</a>.
             </p>
 
             <p class="muted">
@@ -348,6 +294,17 @@
                    target="_blank" rel="noopener noreferrer">
                     View research publication
                 </a>
+            </p>
+
+            <p class="muted">
+                Independent test: Hannousse and Yahiouche (2021),
+                <a href="https://doi.org/10.1016/j.engappai.2021.104347" target="_blank" rel="noopener noreferrer">Web page
+                phishing detection</a>. Licensed under Creative Commons Attribution 4.0.
+            </p>
+            <p class="muted">
+                Ordinary links: external links cited by Simple English Wikipedia contributors, from the
+                <a href="https://dumps.wikimedia.org/simplewiki/" target="_blank" rel="noopener noreferrer">Wikimedia database
+                dump</a> of 1 December 2026.
             </p>
         </div>
     </section>

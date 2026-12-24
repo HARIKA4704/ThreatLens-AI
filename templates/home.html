@@ -122,29 +122,28 @@
     </div>
     <div class="about-workflow four">
       <div class="about-step"><span>01</span><h3>Submit the URL</h3><p>Paste a link from an email, message or website. It is validated and normalised.</p></div>
-      <div class="about-step"><span>02</span><h3>Extract features</h3><p>20 characteristics are measured, such as length, subdomains, digits, HTTPS and brand names.</p></div>
+      <div class="about-step"><span>02</span><h3>Extract features</h3><p>Dozens of characteristics are measured, such as length, subdomains, digits, HTTPS and brand names.</p></div>
       <div class="about-step"><span>03</span><h3>Predict and check</h3><p>The machine learning model and a separate set of rules each assess the link.</p></div>
       <div class="about-step"><span>04</span><h3>Review the result</h3><p>See the score, every warning sign with its reason, and recommended actions.</p></div>
     </div>
   </section>
 
-  {% if metrics and not metrics.dataset_is_synthetic_demo %}
-  {% set best = metrics.models[metrics.selected_model].test %}
+  {% if metrics and metrics.test %}
   <section class="features-section" id="machine-learning">
     <div class="section-heading">
       <span>MACHINE LEARNING</span>
-      <h2>Trained on a Published Research Dataset</h2>
-      <p>A Random Forest model, selected over Logistic Regression by cross-validation on the PhiUSIIL dataset.</p>
+      <h2>Tested on Websites It Had Never Seen</h2>
+      <p>Two small models are combined: one reads the structure of a link, the other its letter patterns.</p>
     </div>
     <div class="home-metrics">
-      <div class="card stat"><small>URLs in the dataset</small><b>{{ "{:,}".format(metrics.total_records_used) }}</b></div>
-      <div class="card stat"><small>Registered domains</small><b>{{ "{:,}".format(metrics.unique_registered_domains) }}</b></div>
-      <div class="card stat"><small>Benchmark accuracy</small><b>{{ "%.2f%%"|format(best.accuracy * 100) }}</b></div>
-      <div class="card stat"><small>Benchmark F1-score</small><b>{{ "%.2f%%"|format(best.f1 * 100) }}</b></div>
+      <div class="card stat"><small>Training links</small><b>{{ "{:,}".format(metrics.training_links) }}</b></div>
+      <div class="card stat"><small>Independent test accuracy</small><b>{{ "%.1f%%"|format(metrics.test.accuracy * 100) }}</b></div>
+      <div class="card stat"><small>Phishing links caught</small><b>{{ "%.1f%%"|format(metrics.test.recall * 100) }}</b></div>
+      <div class="card stat"><small>Safe links wrongly flagged</small><b>{{ "%.1f%%"|format(metrics.test.false_alarm_rate * 100) }}</b></div>
     </div>
     <p class="home-note">
-      Benchmark figures come from held-out test data in the same dataset and do not predict real-world accuracy.
-      The model often marks ordinary links as phishing, so always read the warning signs too.
+      These figures come from a separate benchmark of {{ "{:,}".format(metrics.test_links) }} links and do not guarantee real-world accuracy.
+      The model can be wrong in both directions, so always read the warning signs too.
       <a href="{{ url_for('main.about') }}#limitations">Read the limitations</a>.
     </p>
   </section>

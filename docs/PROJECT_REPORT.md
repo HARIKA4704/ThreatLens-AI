@@ -11,19 +11,19 @@ Lexical URL features for phishing detection · tree ensembles vs linear models �
 Blocklists miss new URLs and give no explanation; proposed: ML + indicators + explanation + reporting.
 ## 6. Architecture – see docs/DIAGRAMS.md. 7. Modules – auth, investigation, ML, scoring, intelligence, dashboard, history, PDF, admin.
 ## 8. Methodology / algorithms
-Feature extraction (20 features) → Random Forest and Logistic Regression → CV selection → risk score = 0.5×P(phishing)×100 + 0.5×heuristic.
-## 9. Results (ACTUAL, PhiUSIIL dataset)
-235,152 records after cleaning, 197,709 registered domains; train 188,569, test 46,583; domain overlap 0; selected RandomForest.
+Link features + letter patterns → gradient boosting and a linear model, averaged → independent test → risk score = 0.5×P(phishing)×100 + 0.5×heuristic.
+## 9. Results (ACTUAL, independent benchmark)
+Training: 422,089 links on 229,985 websites. Test: 3,750 links from another source; no shared websites.
 
-| Model | CV F1 | Accuracy | Precision | Recall | F1 | Confusion matrix [[TN,FP],[FN,TP]] |
-|---|---|---|---|---|---|---|
-| RandomForest (selected) | 0.9952 | 0.9962 | 0.9984 | 0.9925 | 0.9954 | [[27075, 31], [147, 19330]] |
-| LogisticRegression | 0.9857 | 0.9819 | 0.9985 | 0.9583 | 0.978 | [[27078, 28], [813, 18664]] |
+| Model | Accuracy | Safe links wrongly flagged | Phishing caught | Precision | F1 |
+|---|---|---|---|---|---|
+| **Current: gradient boosting + letter patterns** | 86.1% | 13.3% | 85.5% | 86.5% | 86.0% |
+| Previous: Random Forest | 50.0% | 99.4% | 99.7% | 49.9% | 66.5% |
 
-These are benchmark results. All legitimate rows in the dataset are `https://www.` home pages without a path, so the model over-predicts phishing on ordinary links (see *Known limitations* in the README).
+The first model scored 99.62% on its own dataset because every safe URL there is an `https://www.` home page. These are benchmark results and do not guarantee real-world performance.
 
 Testing: `python -m pytest`. [Record your own run here.]
 ## 10. Conclusion / 11. Future scope
-Pipeline, UI, security controls and tests work end to end; the model scores well on its benchmark but needs legitimate training URLs with paths before its verdicts are reliable on ordinary links. Future: broader training data, WHOIS, MFA, sandboxing.
+Pipeline, UI, security controls and tests work end to end. Replacing the first model showed that a high benchmark score can come from a shortcut in the data. Future: recognising official login pages, newer phishing data, WHOIS, MFA, sandboxing.
 ## References
 [Add the dataset citation and papers you actually read.]

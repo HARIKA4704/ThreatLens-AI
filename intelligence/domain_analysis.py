@@ -18,7 +18,7 @@ def get_domain_info(url, enable_dns=False):
         "host": host, "is_ip_address": is_ip(host), "registered_domain": rd,
         "tld": "" if is_ip(host) else host.rsplit(".", 1)[-1],
         "subdomain_part": "" if is_ip(host) or host == rd else host[: -(len(rd) + 1)],
-        "source": "Local URL parsing (heuristic; no public-suffix list)", "retrieved_at": _now(),
+        "source": "Local URL parsing with a bundled public suffix list", "retrieved_at": _now(),
         "whois": {"status": "not_configured",
                   "note": "WHOIS is not queried by default. Add a WHOIS provider in intelligence/providers.py to enable it."},
         "dns": {"status": "disabled", "note": "Set ENABLE_DNS_LOOKUP=1 to resolve the domain (DNS only, no HTTP connection)."},

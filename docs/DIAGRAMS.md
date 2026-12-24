@@ -6,7 +6,7 @@ flowchart LR
   B[Browser] -->|HTTP + CSRF| F[Flask app]
   F --> A[auth] & M[main] & I[investigation] & AD[admin]
   I --> N[normalize_url]
-  N --> FE[feature_extraction]
+  N --> FE[link features + letter patterns]
   FE --> ML[(model.joblib)]
   I --> H[heuristic indicators]
   I --> IN[intelligence: DNS / VirusTotal optional]

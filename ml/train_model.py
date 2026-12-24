@@ -1,5 +1,9 @@
 
-"""Train and compare phishing URL classifiers using domain-aware validation."""
+"""Train and compare the FIRST model (Random Forest, PhiUSIIL only) using domain-aware validation.
+
+The website now uses the model from ml/train_link_model.py. By default this script saves to
+ml/model/random_forest/ so that it cannot replace the live model.
+"""
 
 import argparse
 import json
@@ -188,7 +192,7 @@ def train(
 ):
     log = (lambda *args: None) if quiet else print
 
-    model_dir = Path(model_dir or ROOT / "ml" / "model")
+    model_dir = Path(model_dir or ROOT / "ml" / "model" / "random_forest")
     model_dir.mkdir(parents=True, exist_ok=True)
 
     if data_path is None:

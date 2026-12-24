@@ -18,9 +18,10 @@ __pycache__/
 
 # Large or unnecessary data (the trained model in ml/model/ IS committed)
 dataset/raw/*.csv
+dataset/raw/*/
 dataset/processed/
 dataset/urls.csv
-ml/model/backup/
+ml/model/*/
 *.joblib.tmp
 *.zip
 threatlens_report_*.pdf

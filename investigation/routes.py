@@ -10,7 +10,7 @@ from database.models import Investigation, log_activity
 from extensions import limiter
 from ml.feature_extraction import normalize_url
 from ml.predict import load_metrics
-from reports.pdf_generator import build_pdf
+from reports.pdf_generator import build_pdf, from_earlier_model
 from .analysis import run_investigation, save_investigation
 
 bp = Blueprint("investigation", __name__)
@@ -63,7 +63,9 @@ def history():
 @bp.route("/investigations/<int(max=2147483647):inv_id>")
 @login_required
 def details(inv_id):
-    return render_template("details.html", inv=_own_or_404(inv_id))
+    inv = _own_or_404(inv_id)
+    return render_template("details.html", inv=inv,
+                           earlier_model=from_earlier_model(inv, load_metrics(current_app.config["MODEL_PATH"])))
 
 
 @bp.route("/investigations/<int(max=2147483647):inv_id>/delete", methods=["POST"])

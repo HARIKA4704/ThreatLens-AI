@@ -4,13 +4,15 @@
 
 ThreatLens AI analyses suspicious URLs **as text only**. It never opens, crawls or downloads the website. A machine learning model and a set of explainable rules each assess the link, and the result is a 0–100 risk score with reasons, recommended actions and a PDF report.
 
-> **Please read [Known limitations](#known-limitations).** The model scores 99.62% on its benchmark, but it often marks ordinary links as phishing.
+**Live site:** https://threatlens-ai-ylmd.onrender.com (free hosting: the first visit can take a minute)
+
+> **Please read [Known limitations](#known-limitations).** On an independent test the model is right 86.1% of the time. It still flags some real login pages and misses some phishing.
 
 ## Features
 
 - Registration, login and logout with hashed passwords and roles
-- URL validation and 20 lexical features
-- Random Forest detection, compared with Logistic Regression by cross-validation
+- URL validation, and link features that never require opening the website
+- Two combined models: gradient boosting on link structure and a linear model on letter patterns
 - Risk score: 50% model probability + 50% heuristic rules, shown separately and explained
 - Private investigation history with search, filters, delete, JSON export and PDF reports
 - Dashboard statistics and charts, and an admin panel
@@ -97,29 +99,39 @@ Google decides whether and when to index a page. Indexing and ranking are never 
 
 ## Model and dataset
 
-PhiUSIIL Phishing URL Dataset: 235,152 records, 197,709 registered domains, 188,569 training and 46,583 test records, with no registered domain in both sets.
+**Training:** 422,089 links on 229,985 websites: 94,005 phishing links and 133,544 home pages from PhiUSIIL, and 194,540 ordinary links cited by Simple English Wikipedia.
 
-| Model | CV F1 | Accuracy | Precision | Recall | F1 |
+**Independent test:** 3,750 links from the Hannousse & Yahiouche benchmark. None of its websites were used for training. Settings were chosen on the benchmark's other part, and this part was scored once.
+
+| Model | Accuracy | Safe links wrongly flagged | Phishing caught | Precision | F1 |
 |---|---|---|---|---|---|
-| **Random Forest** (selected) | 99.52% | 99.62% | 99.84% | 99.25% | 99.54% |
-| Logistic Regression | 98.57% | 98.19% | 99.85% | 95.83% | 97.80% |
+| **Current: gradient boosting + letter patterns** | 86.1% | 13.3% | 85.5% | 86.5% | 86.0% |
+| Previous: Random Forest | 50.0% | 99.4% | 99.7% | 49.9% | 66.5% |
 
 Labels: 0 = legitimate, 1 = phishing. Load only model files you trained yourself: joblib files can run code.
 
+### Why the first model was replaced
+
+It scored 99.62% on held-out PhiUSIIL data. But every legitimate address there is an `https://www.` home page, so the single rule "anything else is phishing" already scores 99.73%. The model had learned that shortcut and flagged almost every ordinary link.
+
+The current model ignores `http`/`https`, a leading `www.` and a final slash, learns from ordinary links with paths, and gives home pages and deep links equal weight in both classes.
+
+### Train it again
+
+```powershell
+python ml/train_link_model.py            # saves to ml/model/candidate/, never over the live model
+python ml/train_link_model.py --holdout  # also measure it on unseen PhiUSIIL and Wikipedia websites
+```
+
+The data files are listed in [dataset/README.md](dataset/README.md). The previous Random Forest is in the Git history (commit `f3872c8`) and can be retrained with `python ml/train_model.py`.
+
 ### Known limitations
 
-**The benchmark does not predict real-world accuracy.** Every legitimate URL in PhiUSIIL is an `https://www.` home page with no path, so the model partly learned that a path means phishing. We took 1,500 legitimate addresses from the dataset and changed only their form:
-
-| Legitimate address | Marked as phishing |
-|---|---|
-| Exactly as in the dataset | 0.0% |
-| With a slash at the end | 100.0% |
-| With `/about` added | 100.0% |
-| Without `www.` | 91.1% |
-
-For example, `https://github.com/python/cpython` is predicted as phishing. The site shows a notice when the model and the rules disagree. A real fix needs retraining with legitimate URLs that have paths.
-
-Also: only URL text is analysed, rules can be evaded, WHOIS is not implemented, and there is no email verification, password reset or self-service account deletion.
+- **False alarms:** 13.3% of safe links are marked as phishing. Real login and bank pages are affected most, for example `https://www.paypal.com/signin`.
+- **Missed phishing:** 14.5% of phishing links are not recognised by the model.
+- The benchmark is from 2020 and half of it is phishing. Real traffic looks different, so real-world accuracy will differ.
+- Wikipedia links are assumed to be safe; a few may not be.
+- Only URL text is analysed, rules can be evaded, WHOIS is not implemented, and there is no email verification, password reset or self-service account deletion.
 
 ## Security
 
@@ -128,3 +140,7 @@ Salted scrypt password hashes · CSRF tokens · Secure, HttpOnly, SameSite cooki
 ## Attribution
 
 Prasad, A. & Chandra, S. (2024). *PhiUSIIL Phishing URL (Website)* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.1016/j.cose.2023.103545. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes are listed in [dataset/README.md](dataset/README.md).
+
+Hannousse, A. & Yahiouche, S. (2021). *Web page phishing detection* [Dataset]. https://doi.org/10.1016/j.engappai.2021.104347. Licensed under CC BY 4.0. Used for choosing settings and testing only.
+
+Simple English Wikipedia contributors. External links table, Wikimedia database dump of 1 December 2026. https://dumps.wikimedia.org/simplewiki/

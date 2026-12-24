@@ -18,8 +18,8 @@ DISCLAIMER = (
     "wrong. A legitimate prediction or low risk score does not guarantee safety. "
     "The tool analyses URL text and does not inspect webpage content, certificates "
     "or reputation unless an external provider result is available. "
-    "The model often marks ordinary links as phishing when they contain a path "
-    "or do not start with www, so compare it with the listed indicators. "
+    "The model can miss phishing and can flag real pages, especially login and "
+    "bank pages, so compare it with the listed indicators. "
     "Verify important decisions through official channels."
 )
 
@@ -27,6 +27,12 @@ NAVY = colors.HexColor("#0B1B3A")
 BLUE = colors.HexColor("#1D4ED8")
 LIGHT_BLUE = colors.HexColor("#E8EEFC")
 DARK_GREY = colors.HexColor("#334155")
+
+
+def from_earlier_model(inv, model_info):
+    """The explanation saved with each result names the model that produced it."""
+    return bool(inv.ml_label in ("phishing", "legitimate") and model_info
+                and f"({model_info.get('selected_model')})" not in (inv.explanation or ""))
 
 
 def build_pdf(inv, model_info=None):
@@ -181,11 +187,17 @@ def build_pdf(inv, model_info=None):
 
     disclaimer_content = []
 
-    if model_info:
-        model_text = (
-            f"Model: {model_info.get('selected_model', 'n/a')}. "
-            f"Trained on: {model_info.get('dataset_file', 'n/a')}."
-        )
+    if model_info and from_earlier_model(inv, model_info):
+        disclaimer_content.append(P(
+            "This result came from an earlier model. Check the link again for an updated result.", small_style))
+    elif model_info:
+        model_text = f"Model: {model_info.get('selected_model', 'n/a')}."
+        test = model_info.get("test")
+        if test:
+            model_text += (
+                f" Independent test: {test['accuracy']:.1%} accuracy, {test['false_alarm_rate']:.1%} of safe links "
+                f"wrongly flagged, {test['recall']:.1%} of phishing links caught."
+            )
 
         if model_info.get("dataset_is_synthetic_demo"):
             model_text += (

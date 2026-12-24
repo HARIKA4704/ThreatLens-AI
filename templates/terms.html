@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Terms of Use{% endblock %}
+{% block description %}The rules for using ThreatLens AI, what its phishing predictions can and cannot tell you, and the limits of this free educational service.{% endblock %}
+{% block content %}
+<article class="about-page prose">
+  <h1>Terms of Use</h1>
+  <p class="muted">Last updated: 24 December 2026</p>
+
+  <div class="card">
+    <h2>What this service is</h2>
+    <p>ThreatLens AI is an educational tool that estimates whether a link looks like phishing by analysing its text. By creating an account you accept these terms.</p>
+
+    <h2>Results can be wrong</h2>
+    <p>Predictions are probabilistic. A legitimate link may be marked as phishing, and a dangerous link may receive a low score. A low score is never a guarantee of safety. Do not rely on a result as your only reason to trust, block or publicly accuse a website. Confirm important decisions through official channels.</p>
+
+    <h2>Acceptable use</h2>
+    <ul>
+      <li>Use the service lawfully and only submit links you are allowed to share.</li>
+      <li>Do not try to access other people’s accounts or data.</li>
+      <li>Do not overload, attack or automate the service in a way that harms it.</li>
+      <li>Do not use the service to improve or test phishing campaigns.</li>
+      <li>Keep your password private. You are responsible for activity on your account.</li>
+    </ul>
+    <p>Accounts that break these rules may be disabled.</p>
+
+    <h2>Availability</h2>
+    <p>The service is provided as is, without warranty of any kind. It may be slow, unavailable, changed or stopped at any time, and stored data may be lost. Download reports you want to keep.</p>
+
+    <h2>Dataset attribution</h2>
+    <p>The model was trained on the PhiUSIIL Phishing URL Dataset by Prasad and Chandra (2024), licensed under Creative Commons Attribution 4.0. See the <a href="{{ url_for('main.about') }}">About page</a> for details.</p>
+
+    {% if config.CONTACT_EMAIL %}
+    <h2>Contact</h2>
+    <p>Questions or problems: <a href="mailto:{{ config.CONTACT_EMAIL }}">{{ config.CONTACT_EMAIL }}</a>.</p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

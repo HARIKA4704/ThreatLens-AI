@@ -1,0 +1,4 @@
+# Local development: tests, dataset preparation and model training.
+-r requirements.txt
+pandas==3.1.2
+pytest==9.2.0

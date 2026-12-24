@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h1 class="logo">Create account</h1>
+  <form method="post" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username<input name="username" value="{{ username or '' }}" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]+" autocomplete="username"></label>
+    <label>Email<input name="email" type="email" value="{{ email or '' }}" required maxlength="254" autocomplete="email"></label>
+    <label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"><small class="muted">At least 8 characters, with a letter and a number.</small></label>
+    <label>Confirm password<input name="confirm" type="password" required autocomplete="new-password"></label>
+    <button class="btn block">Register</button>
+    <p class="muted small">By registering you agree to the <a href="{{ url_for('main.terms') }}">Terms of Use</a> and <a href="{{ url_for('main.privacy') }}">Privacy Policy</a>.</p>
+  </form>
+  <p class="muted center">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</div>
+{% endblock %}

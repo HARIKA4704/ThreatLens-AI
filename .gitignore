@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# User data
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Large or unnecessary data (the trained model in ml/model/ IS committed)
+dataset/raw/*.csv
+dataset/processed/
+dataset/urls.csv
+ml/model/backup/
+*.joblib.tmp
+*.zip
+threatlens_report_*.pdf
+
+# Editors and OS
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+.DS_Store

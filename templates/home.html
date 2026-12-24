@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}AI-Powered Phishing Detection and URL Investigation{% endblock %}
+{% block description %}Check suspicious links with ThreatLens AI. Machine learning, explainable warning signs, a 0-100 risk score and PDF reports, without opening the website.{% endblock %}
+
+{% block content %}
+<div class="public-home">
+
+  <section class="hero">
+    <div class="hero-content">
+
+      <span class="hero-tag">AI-POWERED CYBERSECURITY PLATFORM</span>
+
+      <h1>
+        Detect Phishing.<br>
+        <span>Stay Cyber Safe.</span>
+      </h1>
+
+      <p>
+        ThreatLens AI is an intelligent phishing investigation platform
+        that analyses suspicious URLs using machine learning,
+        explainable security indicators and risk scoring.
+      </p>
+
+      <div class="hero-actions">
+        <a href="{{ url_for('auth.register') }}" class="btn">
+          Start Investigation
+        </a>
+
+        <a href="{{ url_for('auth.login') }}" class="btn ghost">
+          Sign In
+        </a>
+      </div>
+
+      <p class="hero-note">
+        Analyse URL text without visiting the submitted website.
+      </p>
+
+    </div>
+
+    <div class="hero-visual">
+      <div class="scan-card">
+        <div class="scan-header">
+          <span class="scan-dot"></span>
+          <span class="scan-dot"></span>
+          <span class="scan-dot"></span>
+          <span>ThreatLens Scanner</span>
+        </div>
+
+        <div class="scan-body">
+          <div class="scan-icon" aria-hidden="true">⌕</div>
+          <p class="scan-title">URL Security Analysis</p>
+          <p>Machine learning based threat investigation</p>
+
+          <div class="scan-line">
+            <span>URL Analysis</span>
+            <span class="green">Enabled</span>
+          </div>
+
+          <div class="scan-line">
+            <span>ML Detection</span>
+            <span class="green">Enabled</span>
+          </div>
+
+          <div class="scan-line">
+            <span>Risk Assessment</span>
+            <span class="green">Enabled</span>
+          </div>
+
+          <div class="scan-footer">
+            Intelligent Protection
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section">
+    <div class="section-heading">
+      <span>OUR CAPABILITIES</span>
+      <h2>Smarter Phishing Investigation</h2>
+      <p>Tools designed to help investigate suspicious URLs.</p>
+    </div>
+
+    <div class="public-features">
+
+      <div class="feature-card">
+        <div class="feature-icon">AI</div>
+        <h3>Machine Learning Detection</h3>
+        <p>
+          Uses trained machine learning models to classify URLs
+          as potentially phishing or legitimate.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">01</div>
+        <h3>Risk Scoring</h3>
+        <p>
+          Combines model predictions and explainable indicators
+          to calculate a risk score.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">PDF</div>
+        <h3>Investigation Reports</h3>
+        <p>
+          Generate downloadable PDF reports containing
+          investigation findings and recommendations.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="home-section" id="how-it-works">
+    <div class="section-heading">
+      <span>HOW IT WORKS</span>
+      <h2>From Suspicious Link to Clear Explanation</h2>
+      <p>The link is read as text. ThreatLens AI never opens, crawls or downloads the website.</p>
+    </div>
+    <div class="about-workflow four">
+      <div class="about-step"><span>01</span><h3>Submit the URL</h3><p>Paste a link from an email, message or website. It is validated and normalised.</p></div>
+      <div class="about-step"><span>02</span><h3>Extract features</h3><p>20 characteristics are measured, such as length, subdomains, digits, HTTPS and brand names.</p></div>
+      <div class="about-step"><span>03</span><h3>Predict and check</h3><p>The machine learning model and a separate set of rules each assess the link.</p></div>
+      <div class="about-step"><span>04</span><h3>Review the result</h3><p>See the score, every warning sign with its reason, and recommended actions.</p></div>
+    </div>
+  </section>
+
+  {% if metrics and not metrics.dataset_is_synthetic_demo %}
+  {% set best = metrics.models[metrics.selected_model].test %}
+  <section class="features-section" id="machine-learning">
+    <div class="section-heading">
+      <span>MACHINE LEARNING</span>
+      <h2>Trained on a Published Research Dataset</h2>
+      <p>A Random Forest model, selected over Logistic Regression by cross-validation on the PhiUSIIL dataset.</p>
+    </div>
+    <div class="home-metrics">
+      <div class="card stat"><small>URLs in the dataset</small><b>{{ "{:,}".format(metrics.total_records_used) }}</b></div>
+      <div class="card stat"><small>Registered domains</small><b>{{ "{:,}".format(metrics.unique_registered_domains) }}</b></div>
+      <div class="card stat"><small>Benchmark accuracy</small><b>{{ "%.2f%%"|format(best.accuracy * 100) }}</b></div>
+      <div class="card stat"><small>Benchmark F1-score</small><b>{{ "%.2f%%"|format(best.f1 * 100) }}</b></div>
+    </div>
+    <p class="home-note">
+      Benchmark figures come from held-out test data in the same dataset and do not predict real-world accuracy.
+      The model often marks ordinary links as phishing, so always read the warning signs too.
+      <a href="{{ url_for('main.about') }}#limitations">Read the limitations</a>.
+    </p>
+  </section>
+  {% endif %}
+
+  <section class="home-section" id="risk-assessment">
+    <div class="section-heading">
+      <span>RISK ASSESSMENT</span>
+      <h2>One Score, Fully Explained</h2>
+      <p>Half of the score comes from the model and half from explainable rules. Both parts are shown separately.</p>
+    </div>
+    <div class="risk-scale">
+      <div class="risk-band"><span class="badge lv-low">0 – 29 · Low</span><p>No strong warning signs found. This is not a guarantee of safety.</p></div>
+      <div class="risk-band"><span class="badge lv-medium">30 – 59 · Medium</span><p>Be careful. Confirm the link through an official channel.</p></div>
+      <div class="risk-band"><span class="badge lv-high">60 – 79 · High</span><p>Do not open the link or enter any information.</p></div>
+      <div class="risk-band"><span class="badge lv-critical">80 – 100 · Critical</span><p>Several strong warning signs. Report the link and delete the message.</p></div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <h2>Start Investigating Suspicious URLs</h2>
+    <p>Create an account to access the ThreatLens AI investigation dashboard.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn">
+      Create Free Account
+    </a>
+  </section>
+
+
+</div>
+{% endblock %}

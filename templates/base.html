@@ -1,0 +1,122 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>{% block title %}ThreatLens AI{% endblock %} | ThreatLens AI</title>
+  {% if indexable %}
+  {% set page_url = config.SITE_URL ~ request.path %}
+  <meta name="description" content="{% block description %}Investigate suspicious links with ThreatLens AI: machine learning, explainable warning signs and a clear risk score, without ever opening the website.{% endblock %}">
+  <link rel="canonical" href="{{ page_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ThreatLens AI">
+  <meta property="og:title" content="{{ self.title() }} | ThreatLens AI">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:url" content="{{ page_url }}">
+  <meta property="og:image" content="{{ config.SITE_URL }}{{ url_for('static', filename='images/og-image.png') }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  {% if config.GOOGLE_SITE_VERIFICATION %}<meta name="google-site-verification" content="{{ config.GOOGLE_SITE_VERIFICATION }}">{% endif %}
+  {% else %}
+  <meta name="robots" content="noindex, nofollow">
+  {% endif %}
+  <meta name="theme-color" content="#070b17">
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  {% if request.endpoint in ('main.dashboard', 'admin.dashboard') %}
+  <script src="{{ chart_js_url }}" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous" defer></script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+
+<body>
+
+{% if g.user %}
+
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">ThreatLens <span>AI</span></div>
+
+    <nav>
+      <a href="{{ url_for('main.dashboard') }}"
+         class="{{ 'on' if request.endpoint == 'main.dashboard' }}">
+        Dashboard
+      </a>
+
+      <a href="{{ url_for('investigation.investigate') }}"
+         class="{{ 'on' if request.endpoint == 'investigation.investigate' }}">
+        Investigate URL
+      </a>
+
+      <a href="{{ url_for('investigation.history') }}"
+         class="{{ 'on' if request.endpoint in ('investigation.history','investigation.details') }}">
+        History
+      </a>
+
+      {% if g.user.is_admin %}
+      <a href="{{ url_for('admin.dashboard') }}"
+         class="{{ 'on' if request.endpoint and request.endpoint.startswith('admin.') }}">
+        Admin
+      </a>
+      {% endif %}
+
+      <a href="{{ url_for('main.about') }}"
+         class="{{ 'on' if request.endpoint == 'main.about' }}">
+        About
+      </a>
+    </nav>
+
+    <div class="user">
+      <div>
+        <strong>{{ g.user.username }}</strong>
+        <small>{{ g.user.role }}</small>
+      </div>
+
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn ghost sm">Log out</button>
+      </form>
+    </div>
+
+  </aside>
+
+  <main class="content">
+
+    <button class="menu-btn" id="menu-btn" aria-label="Menu">
+      Menu
+    </button>
+
+{% else %}
+{% include "_public_nav.html" %}
+
+  <main class="{{ 'public-shell' if indexable else 'auth-wrap' }}">
+
+{% endif %}
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}
+      <div class="alert alert-{{ cat }}" role="alert">{{ m }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+</main>
+
+{% if g.user %}
+</div>
+{% else %}
+{% include "_public_footer.html" %}
+{% endif %}
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

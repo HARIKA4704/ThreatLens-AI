@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+{% block title %}About the Platform, Model and Dataset{% endblock %}
+{% block description %}How ThreatLens AI analyses phishing links: the PhiUSIIL dataset, Random Forest model evaluation, risk scoring method, known limitations and attribution.{% endblock %}
+
+{% block content %}
+
+<div class="about-page">
+
+    <!-- HERO -->
+    <section class="about-hero">
+        <span class="hero-tag">ABOUT OUR PLATFORM</span>
+
+        <h1>
+            Understanding Threats.<br>
+            <span>Building Cyber Resilience.</span>
+        </h1>
+
+        <p>
+            ThreatLens AI is an AI-powered Cyber Threat Intelligence
+            and phishing investigation platform designed to analyse
+            suspicious URLs using machine learning and explainable
+            security indicators.
+        </p>
+    </section>
+
+    <!-- OVERVIEW -->
+    <section class="about-section">
+        <h2>What is ThreatLens AI?</h2>
+
+        <div class="card">
+            <p>
+                ThreatLens AI investigates suspicious URLs through
+                lexical feature extraction, machine learning
+                classification and rule-based analysis.
+            </p>
+
+            <p>
+                It combines model predictions and heuristic indicators
+                to generate a risk score between 0 and 100.
+                Users can review investigation findings and download
+                PDF reports.
+            </p>
+
+            <p>
+                <b>Privacy-conscious analysis:</b>
+                Submitted URLs are analysed as text and are not
+                visited by the application.
+            </p>
+
+            <p class="muted">
+                Technology stack: Python, Flask, SQLAlchemy, SQLite (development),
+                PostgreSQL (production),
+                scikit-learn, Pandas, NumPy, ReportLab and Chart.js.
+            </p>
+        </div>
+    </section>
+
+    <!-- WORKFLOW -->
+    <section class="about-section">
+        <h2>How It Works</h2>
+
+        <div class="about-workflow">
+
+            <div class="about-step">
+                <span>01</span>
+                <h3>URL Input</h3>
+                <p>Submit a suspicious URL for investigation.</p>
+            </div>
+
+            <div class="about-step">
+                <span>02</span>
+                <h3>Feature Extraction</h3>
+                <p>Extract numerical and lexical URL characteristics.</p>
+            </div>
+
+            <div class="about-step">
+                <span>03</span>
+                <h3>ML Prediction</h3>
+                <p>Evaluate the extracted features using the trained model.</p>
+            </div>
+
+            <div class="about-step">
+                <span>04</span>
+                <h3>Risk Assessment</h3>
+                <p>Combine predictions and heuristic indicators.</p>
+            </div>
+
+            <div class="about-step">
+                <span>05</span>
+                <h3>Investigation Report</h3>
+                <p>Review findings and generate a PDF report.</p>
+            </div>
+
+        </div>
+    </section>
+
+    {% if metrics %}
+
+    <!-- DATASET -->
+    <section class="about-section">
+        <h2>Dataset and Model Information</h2>
+
+        <div class="about-info-grid">
+
+            <div class="card">
+                <span class="about-label">DATASET</span>
+                <h3>PhiUSIIL</h3>
+                <p>UCI Phishing URL Dataset</p>
+            </div>
+
+            <div class="card">
+                <span class="about-label">PROCESSED RECORDS</span>
+                <h3>{{ "{:,}".format(metrics.get('total_records_used', 0)) }}</h3>
+                <p>Records used for training</p>
+            </div>
+
+            <div class="card">
+                <span class="about-label">REGISTERED DOMAINS</span>
+                <h3>{{ "{:,}".format(metrics.get('unique_registered_domains', 0)) }}</h3>
+                <p>Unique registered domains</p>
+            </div>
+
+            <div class="card">
+                <span class="about-label">URL FEATURES</span>
+                <h3>{{ metrics.features | length }}</h3>
+                <p>Extracted numerical features</p>
+            </div>
+
+        </div>
+
+        <div class="card">
+            <h3>Dataset Details</h3>
+
+            <p>
+                <b>Dataset file:</b> {{ metrics.dataset_file }}
+            </p>
+
+            <p>
+                <b>Label convention:</b>
+                0 = Legitimate, 1 = Phishing
+            </p>
+
+            <p>
+                <b>Dataset license:</b>
+                Creative Commons Attribution 4.0
+            </p>
+
+            <p>
+                <b>Dataset source:</b>
+                <a href="https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset"
+                   target="_blank" rel="noopener noreferrer">
+                    UCI Machine Learning Repository
+                </a>
+            </p>
+        </div>
+    </section>
+
+    <!-- MODEL EVALUATION -->
+    <section class="about-section">
+        <h2>Machine Learning Model Evaluation</h2>
+
+        {% if metrics.dataset_is_synthetic_demo %}
+        <div class="alert alert-warning">
+            This model uses synthetic demonstration data.
+            These evaluation metrics should not be interpreted
+            as real-world phishing detection performance.
+        </div>
+        {% else %}
+        <p class="muted">
+            Evaluation results from the held-out test dataset.
+            These are benchmark results, not a guarantee of
+            real-world detection performance.
+        </p>
+        {% endif %}
+
+        <div class="card">
+            <p>
+                <b>Selected model:</b> {{ metrics.selected_model }}
+            </p>
+
+            <p>
+                <b>Training records:</b>
+                {{ "{:,}".format(metrics.train_size) }}
+            </p>
+
+            <p>
+                <b>Testing records:</b>
+                {{ "{:,}".format(metrics.test_size) }}
+            </p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>CV F1</th>
+                            <th>Accuracy</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>Test F1</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for name, model in metrics.models.items() %}
+                        <tr>
+                            <td>{{ name }}</td>
+                            <td>{{ "%.2f%%"|format(model.cv_f1_mean * 100) }}</td>
+                            <td>{{ "%.2f%%"|format(model.test.accuracy * 100) }}</td>
+                            <td>{{ "%.2f%%"|format(model.test.precision * 100) }}</td>
+                            <td>{{ "%.2f%%"|format(model.test.recall * 100) }}</td>
+                            <td>{{ "%.2f%%"|format(model.test.f1 * 100) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="muted small">
+                CV F1 represents mean cross-validation F1.
+                The other metrics are from the held-out test set.
+            </p>
+        </div>
+    </section>
+
+    <!-- TRAINING -->
+    <section class="about-section">
+        <h2>Training Methodology</h2>
+
+        <div class="card">
+            <ul>
+                <li>20 numerical URL features extracted.</li>
+                <li>80/20 training and testing split.</li>
+                <li>GroupShuffleSplit based on registered domains.</li>
+                <li>Five-fold StratifiedGroupKFold cross-validation.</li>
+                <li>Random Forest and Logistic Regression comparison.</li>
+                <li>Model selection based on cross-validation F1-score.</li>
+                <li>Selected model retrained using the complete dataset.</li>
+            </ul>
+
+            <p>
+                <b>Cross-validation:</b>
+                {{ metrics.cross_validation }}
+            </p>
+
+            <p>
+                <b>Training and testing domain overlap:</b>
+                {{ metrics.domain_overlap }}
+            </p>
+        </div>
+    </section>
+
+    {% else %}
+
+    <div class="card">
+        <p class="muted">
+            Model evaluation information is currently unavailable.
+        </p>
+    </div>
+
+    {% endif %}
+
+    <!-- DETECTION -->
+    <section class="about-section">
+        <h2>Detection Capabilities</h2>
+
+        <div class="about-info-grid">
+
+            <div class="card">
+                <h3>Machine Learning</h3>
+                <p>
+                    Random Forest classification using extracted
+                    URL features.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Heuristic Analysis</h3>
+                <p>
+                    Rule-based identification of suspicious
+                    URL characteristics.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Risk Scoring</h3>
+                <p>
+                    Combines machine learning probability
+                    and heuristic score.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>PDF Reporting</h3>
+                <p>
+                    Generates downloadable investigation
+                    reports and findings.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- LIMITATIONS -->
+    <section class="about-section" id="limitations">
+        <h2>Limitations and Responsible Use</h2>
+
+        <div class="card">
+            <ul>
+                <li>Only URL text is analysed; webpage content is not inspected.</li>
+                <li>Machine learning predictions are probabilistic and can be incorrect.</li>
+                <li>Performance depends on the dataset and its characteristics.</li>
+                <li>High benchmark accuracy does not guarantee detection of previously unseen phishing attacks.</li>
+                <li>
+                    <b>Known false positives:</b> every legitimate address in the training dataset is a plain
+                    <code>https://www.</code> home page. The model therefore often marks ordinary links as phishing
+                    when they contain a path, end with a slash or do not start with <code>www.</code>
+                    Compare the prediction with the rule-based warning signs before drawing a conclusion.
+                </li>
+                <li>External threat-intelligence services are not enabled by default.</li>
+            </ul>
+
+            <p class="muted">
+                ThreatLens AI is an investigation aid and should not
+                be treated as a guarantee that a URL is safe.
+            </p>
+        </div>
+    </section>
+
+    <!-- ATTRIBUTION -->
+    <section class="about-section">
+        <h2>Dataset Attribution</h2>
+
+        <div class="card">
+            <p>
+                This project uses the PhiUSIIL Phishing URL Dataset
+                from the UCI Machine Learning Repository.
+            </p>
+
+            <p class="muted">
+                Prasad and Chandra (2024),
+                PhiUSIIL Phishing URL Dataset.
+                Licensed under Creative Commons Attribution 4.0.
+            </p>
+
+            <p>
+                <a href="https://doi.org/10.1016/j.cose.2023.103545"
+                   target="_blank" rel="noopener noreferrer">
+                    View research publication
+                </a>
+            </p>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <h2>Investigate Suspicious URLs</h2>
+        {% if g.user %}
+        <p>Paste a link and review its warning signs.</p>
+        <a href="{{ url_for('investigation.investigate') }}" class="btn">Investigate a URL</a>
+        {% else %}
+        <p>
+            Create an account to use the ThreatLens AI investigation platform.
+        </p>
+
+        <a href="{{ url_for('auth.register') }}" class="btn">
+            Get Started
+        </a>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}

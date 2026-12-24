@@ -1,0 +1,23 @@
+# Everything the website needs to run. For tests and model training use requirements-dev.txt.
+Flask==3.1.3
+Werkzeug==3.1.9
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.1.10
+Flask-WTF==1.3.0
+Flask-Limiter==3.12
+python-dotenv==1.2.4
+
+# The saved model must be loaded with the scikit-learn version that created it.
+scikit-learn==1.10.0
+scipy==1.18.1
+numpy==2.5.5
+joblib==1.6.0
+tldextract==5.4.0
+
+requests==2.34.2
+reportlab==5.2.0
+
+# Production services
+psycopg[binary]==3.3.11
+redis==8.2.1
+gunicorn==27.0.1; sys_platform != "win32"

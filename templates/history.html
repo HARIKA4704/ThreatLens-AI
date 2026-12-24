@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}History{% endblock %}
+{% block content %}
+<h1>Investigation History</h1>
+<div class="card">
+  <form method="get" class="filters">
+    <input name="q" value="{{ q }}" placeholder="Search URL…" maxlength="100">
+    <select name="label"><option value="">Any prediction</option>
+      {% for v in ['phishing','legitimate'] %}<option value="{{ v }}" {{ 'selected' if label == v }}>{{ v|capitalize }}</option>{% endfor %}</select>
+    <select name="level"><option value="">Any risk level</option>
+      {% for v in ['Low','Medium','High','Critical'] %}<option {{ 'selected' if level == v }}>{{ v }}</option>{% endfor %}</select>
+    <button class="btn">Filter</button> <a class="btn ghost" href="{{ url_for('investigation.history') }}">Reset</a>
+  </form>
+</div>
+<div class="card">
+  {% if pagination.items %}
+  <div class="table-wrap"><table>
+    <tr><th>ID</th><th>URL</th><th>Prediction</th><th>Score</th><th>Date</th><th></th></tr>
+    {% for i in pagination.items %}<tr>
+      <td>#{{ i.id }}</td><td class="url">{{ i.normalized_url|truncate(70) }}</td><td>{{ i.ml_label }}</td>
+      <td><span class="badge lv-{{ i.risk_level|lower }}">{{ i.risk_score }} · {{ i.risk_level }}</span></td><td>{{ i.created_at|dt }}</td>
+      <td class="row-actions"><a class="btn sm" href="{{ url_for('investigation.details', inv_id=i.id) }}">View</a>
+        <a class="btn sm ghost" href="{{ url_for('investigation.report', inv_id=i.id) }}">PDF</a>
+        <form method="post" action="{{ url_for('investigation.delete', inv_id=i.id) }}" data-confirm="Delete investigation #{{ i.id }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm danger">Delete</button></form></td></tr>{% endfor %}
+  </table></div>
+  <div class="pager">
+    {% if pagination.has_prev %}<a class="btn sm ghost" href="{{ url_for('investigation.history', page=pagination.prev_num, q=q, label=label, level=level) }}">← Prev</a>{% endif %}
+    <span class="muted">Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
+    {% if pagination.has_next %}<a class="btn sm ghost" href="{{ url_for('investigation.history', page=pagination.next_num, q=q, label=label, level=level) }}">Next →</a>{% endif %}
+  </div>
+  {% else %}<p class="muted">No investigations match.</p>{% endif %}
+</div>
+{% endblock %}

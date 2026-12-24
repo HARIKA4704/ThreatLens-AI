@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Investigate URL{% endblock %}
+{% block content %}
+<h1>URL Investigation</h1>
+<div class="card">
+  <form method="post" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Suspicious URL
+      <input name="url" value="{{ url or '' }}" required maxlength="2048" placeholder="https://example.com/login" autofocus>
+    </label>
+    <button class="btn">Analyse URL</button>
+    <span class="spinner" hidden></span>
+  </form>
+  <p class="muted">🔒 Safe by design: the URL is analysed as <em>text only</em>. ThreatLens never opens, crawls or downloads it.</p>
+  <p class="muted small">Do not submit links that contain passwords, one-time codes or private tokens. Submitted links are saved to your history.</p>
+</div>
+{% endblock %}

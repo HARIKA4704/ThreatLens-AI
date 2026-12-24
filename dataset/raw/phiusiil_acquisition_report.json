@@ -1,0 +1,25 @@
+{
+  "dataset_name": "PhiUSIIL Phishing URL (Website)",
+  "source": "UCI Machine Learning Repository",
+  "uci_dataset_id": 967,
+  "official_url": "https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset",
+  "citation": "Prasad, A. & Chandra, S. (2024). PhiUSIIL Phishing URL (Website) [Dataset]. UCI Machine Learning Repository. https://doi.org/10.1016/j.cose.2023.103545",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "label_mapping": {
+    "1": "legitimate",
+    "0": "phishing"
+  },
+  "rows_returned_before_cleaning": 235795,
+  "rows_after_basic_cleaning_before_deduplication": 235795,
+  "duplicate_url_rows_removed": 425,
+  "rows_saved": 235370,
+  "class_counts": {
+    "0_phishing": 100520,
+    "1_legitimate": 134850
+  },
+  "columns_saved": [
+    "url",
+    "label"
+  ],
+  "note": "Only URL strings and labels were saved. URLs were not opened, resolved, crawled, or contacted. Recompute lexical features using ThreatLens AI's own feature_extraction.py."
+}

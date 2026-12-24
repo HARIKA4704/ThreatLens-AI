@@ -1,0 +1,11 @@
+<footer class="public-footer">
+  <div class="brand">ThreatLens <span>AI</span></div>
+  <p>AI-Powered Cyber Threat Intelligence and Phishing Investigation Platform.</p>
+  <nav class="footer-links" aria-label="Footer">
+    <a href="{{ url_for('main.about') }}">About</a>
+    <a href="{{ url_for('main.privacy') }}">Privacy Policy</a>
+    <a href="{{ url_for('main.terms') }}">Terms of Use</a>
+    {% if config.CONTACT_EMAIL %}<a href="mailto:{{ config.CONTACT_EMAIL }}">Contact</a>{% endif %}
+  </nav>
+  <p>© 2026 ThreatLens AI. All rights reserved.</p>
+</footer>

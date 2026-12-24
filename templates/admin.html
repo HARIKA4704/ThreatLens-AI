@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<div class="grid cards">
+  <div class="card stat"><small>Registered users</small><b>{{ users|length }}</b></div>
+  <div class="card stat"><small>All investigations</small><b>{{ stats.total }}</b></div>
+  <div class="card stat"><small>Phishing predictions</small><b class="red">{{ stats.phishing }}</b></div>
+  <div class="card stat"><small>High-risk</small><b class="amber">{{ stats.high_risk }}</b></div>
+</div>
+<div id="chart-data" data-stats='{{ stats|tojson }}' hidden></div>
+<div class="grid charts">
+  <div class="card"><h3>Threat distribution</h3><div class="chart-box"><canvas id="chart-threat"></canvas></div></div>
+  <div class="card"><h3>Risk levels</h3><div class="chart-box"><canvas id="chart-risk"></canvas></div></div>
+  <div class="card wide"><h3>Threat trend (14 days, all users)</h3><div class="chart-box"><canvas id="chart-activity"></canvas></div></div>
+</div>
+<div class="card"><h3>Users</h3><div class="table-wrap"><table>
+  <tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Investigations</th><th>Last login</th><th>Manage</th></tr>
+  {% for u in users %}<tr>
+    <td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ 'active' if u.is_active_account else 'disabled' }}</td>
+    <td>{{ counts.get(u.id, 0) }}</td><td>{{ u.last_login|dt }}</td>
+    <td class="row-actions">{% if u.id != g.user.id %}
+      <form method="post" action="{{ url_for('admin.set_role', user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="role" value="{{ 'user' if u.is_admin else 'admin' }}"><button class="btn sm ghost">Make {{ 'user' if u.is_admin else 'admin' }}</button></form>
+      <form method="post" action="{{ url_for('admin.toggle_active', user_id=u.id) }}" data-confirm="Change status of {{ u.username }}?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn sm danger">{{ 'Disable' if u.is_active_account else 'Enable' }}</button></form>{% else %}<small class="muted">you</small>{% endif %}</td></tr>{% endfor %}
+</table></div></div>
+<div class="grid two">
+  <div class="card"><h3>Top high-risk domains</h3>{% for d in stats.top_risky_domains %}<div class="ind">{{ d.domain }} <span class="badge">{{ d.count }}</span></div>{% else %}<p class="muted">None yet.</p>{% endfor %}</div>
+  <div class="card"><h3>Recent application activity</h3><div class="table-wrap"><table>
+    {% for l in logs %}<tr><td>{{ l.created_at|dt }}</td><td>{{ l.user.username if l.user else '—' }}</td><td>{{ l.action }}</td><td class="url">{{ l.details }}</td></tr>{% endfor %}</table></div></div>
+</div>
+{% endblock %}

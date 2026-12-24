@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy{% endblock %}
+{% block description %}What ThreatLens AI stores when you create an account and investigate a link, who can see it, how long it is kept and how to delete it.{% endblock %}
+{% block content %}
+<article class="about-page prose">
+  <h1>Privacy Policy</h1>
+  <p class="muted">Last updated: 24 December 2026</p>
+
+  <div class="card">
+    <h2>What we store</h2>
+    <ul>
+      <li><b>Account details:</b> your username, email address, role, sign-up date and last login. Your password is stored only as a salted hash and cannot be read back.</li>
+      <li><b>Investigations:</b> the links you submit, together with their scores, warning signs and recommendations.</li>
+      <li><b>Activity log:</b> registrations, logins, failed logins (including the name that was typed), logouts, investigations, exports and deletions, with the date and IP address. This is used for security.</li>
+    </ul>
+
+    <h2>Submitted links</h2>
+    <p>Links are analysed as text and are never opened by ThreatLens AI. Do not submit links that contain passwords, one-time codes or private tokens.</p>
+    {% if config.VT_API_KEY %}<p>Submitted links are also sent to VirusTotal, a third-party reputation service, which has its own privacy policy.</p>{% endif %}
+    {% if config.ENABLE_DNS_LOOKUP %}<p>The domain name of a submitted link is looked up through the public Domain Name System.</p>{% endif %}
+
+    <h2>Who can see your data</h2>
+    <p>Your investigations are not public and other users cannot open them. Site administrators can view accounts, the activity log and investigations in order to run and protect the service.</p>
+    <p>The website and its database run on third-party hosting providers, which process data on our behalf and may keep their own technical logs. When you open the dashboard, your browser loads the Chart.js library from the jsDelivr content network, which receives your IP address. We do not sell data and do not use advertising or analytics trackers.</p>
+
+    <h2>Cookies</h2>
+    <p>One essential session cookie keeps you signed in and protects forms. It expires after about two hours of inactivity.</p>
+
+    <h2>Keeping and deleting data</h2>
+    <p>Investigations stay in your history until you delete them there. Deleting one removes it from the database, although the activity log keeps a record that it existed.</p>
+    {% if config.CONTACT_EMAIL %}
+    <p>To have your account deleted, or to ask any privacy question, write to <a href="mailto:{{ config.CONTACT_EMAIL }}">{{ config.CONTACT_EMAIL }}</a>.</p>
+    {% else %}
+    <p>Accounts can only be deleted by a site administrator. A contact address has not been published yet.</p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

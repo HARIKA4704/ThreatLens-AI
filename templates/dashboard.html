@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Security Dashboard</h1>
+<div class="grid cards">
+  <div class="card stat"><small>URLs investigated</small><b>{{ stats.total }}</b></div>
+  <div class="card stat"><small>Phishing predictions</small><b class="red">{{ stats.phishing }}</b></div>
+  <div class="card stat"><small>Legitimate predictions</small><b class="green">{{ stats.legitimate }}</b></div>
+  <div class="card stat"><small>High-risk investigations</small><b class="amber">{{ stats.high_risk }}</b></div>
+</div>
+<div id="chart-data" data-stats='{{ stats|tojson }}' hidden></div>
+<div class="grid charts">
+  <div class="card"><h3>Threat distribution</h3><div class="chart-box"><canvas id="chart-threat"></canvas></div></div>
+  <div class="card"><h3>Risk levels</h3><div class="chart-box"><canvas id="chart-risk"></canvas></div></div>
+  <div class="card wide"><h3>Investigation activity (14 days)</h3><div class="chart-box"><canvas id="chart-activity"></canvas></div></div>
+</div>
+<div class="card">
+  <h3>Recent investigations</h3>
+  {% if recent %}
+  <div class="table-wrap"><table>
+    <tr><th>ID</th><th>URL</th><th>ML</th><th>Risk</th><th>When</th></tr>
+    {% for i in recent %}<tr>
+      <td>#{{ i.id }}</td><td class="url"><a href="{{ url_for('investigation.details', inv_id=i.id) }}">{{ i.normalized_url|truncate(60) }}</a></td>
+      <td>{{ i.ml_label }}</td><td><span class="badge lv-{{ i.risk_level|lower }}">{{ i.risk_score }} · {{ i.risk_level }}</span></td><td>{{ i.created_at|dt }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}<p class="muted">No investigations yet. <a href="{{ url_for('investigation.investigate') }}">Investigate your first URL</a>.</p>{% endif %}
+</div>
+{% endblock %}

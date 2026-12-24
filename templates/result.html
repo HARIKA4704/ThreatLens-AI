@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% block title %}Investigation #{{ inv.id }}{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Investigation #{{ inv.id }}</h1>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('investigation.report', inv_id=inv.id) }}">⬇ PDF report</a>
+    <a class="btn ghost" href="{{ url_for('investigation.export_json', inv_id=inv.id) }}">⬇ JSON</a>
+    <form method="post" action="{{ url_for('investigation.delete', inv_id=inv.id) }}" data-confirm="Delete this investigation permanently?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger">Delete</button></form>
+  </div>
+</div>
+<div class="card">
+  <p class="url-line">{{ inv.normalized_url }}</p>
+  <small class="muted">Investigated {{ inv.created_at|dt }}</small>
+</div>
+<div class="grid cards">
+  <div class="card stat lv-box lv-{{ inv.risk_level|lower }}"><small>Overall risk score</small><b>{{ inv.risk_score }}<i>/100</i></b><span class="badge lv-{{ inv.risk_level|lower }}">{{ inv.risk_level }} risk</span></div>
+  <div class="card stat"><small>ML prediction (model output)</small>
+    <b>{{ inv.ml_label|capitalize }}</b>
+    <span class="muted">{% if inv.ml_probability is not none %}P(phishing) = {{ '%.1f'|format(inv.ml_probability*100) }}%{% else %}No trained model{% endif %}</span></div>
+  <div class="card stat"><small>Heuristic indicator score</small><b>{{ inv.heuristic_score }}<i>/100</i></b><span class="muted">rule-based, explainable</span></div>
+</div>
+{% if inv.ml_label == 'phishing' and inv.heuristic_score < 25 %}
+<div class="alert alert-warning"><b>Unconfirmed: the model and the rules disagree.</b>
+  The model predicts phishing, but the rule checks found few warning signs. This model often marks ordinary links as phishing
+  when they contain a path, end with a slash or do not start with www. Check the address through an official channel before deciding.</div>
+{% endif %}
+<div class="card"><h3>Why this score?</h3><p>{{ inv.explanation }}</p>
+  <p class="muted small">ML probability and the heuristic score are different measures; the overall score blends them. Model confidence is an estimate, not proof.</p></div>
+<div class="grid two">
+  <div class="card"><h3 class="red">Suspicious indicators ({{ inv.suspicious|length }})</h3>
+    {% for i in inv.suspicious %}<div class="ind bad"><b>{{ i.name }}</b> <span class="badge">+{{ i.severity }}</span><br><small>{{ i.description }}</small></div>
+    {% else %}<p class="muted">None triggered.</p>{% endfor %}</div>
+  <div class="card"><h3 class="green">Safe-looking indicators ({{ inv.safe|length }})</h3>
+    {% for i in inv.safe %}<div class="ind ok"><b>{{ i.name }}</b><br><small>{{ i.description }}</small></div>{% endfor %}
+    <p class="muted small">Looking safe is not the same as being safe.</p></div>
+</div>
+<div class="card"><h3>Recommended actions</h3><ul>{% for r in inv.recommendations %}<li>{{ r }}</li>{% endfor %}</ul></div>
+<div class="card"><h3>Threat intelligence</h3>
+  {% set d = inv.intel.get('domain', {}) %}
+  <div class="table-wrap"><table>
+    <tr><th>Host</th><td>{{ d.get('host') }}</td></tr>
+    <tr><th>Registered domain</th><td>{{ d.get('registered_domain') }}</td></tr>
+    <tr><th>Subdomain part</th><td>{{ d.get('subdomain_part') or '—' }}</td></tr>
+    <tr><th>Host is an IP</th><td>{{ 'Yes' if d.get('is_ip_address') else 'No' }}</td></tr>
+    <tr><th>DNS</th><td>{{ d.get('dns', {}).get('status') }}{% if d.get('dns', {}).get('addresses') %}: {{ d['dns']['addresses']|join(', ') }}{% endif %} <small class="muted">{{ d.get('dns', {}).get('note') }}</small></td></tr>
+    <tr><th>WHOIS</th><td>{{ d.get('whois', {}).get('status') }} <small class="muted">{{ d.get('whois', {}).get('note') }}</small></td></tr>
+  </table></div>
+  <small class="muted">Source: {{ d.get('source') }} · retrieved {{ d.get('retrieved_at') }}</small>
+  {% for p in inv.intel.get('providers', []) %}
+    <div class="ind"><b>{{ p.provider }}</b> — {{ p.status }}
+      {% if p.stats %}<br><small>{% for k, v in p.stats.items() %}{{ k }}: {{ v }}{{ ', ' if not loop.last }}{% endfor %}</small>{% endif %}
+      <br><small class="muted">{{ p.note }} Retrieved {{ p.retrieved_at }}</small></div>
+  {% endfor %}
+</div>
+<div class="card small muted"><b>Disclaimer.</b> Predictions are probabilistic and may be wrong. Only the URL text is analysed. A low score is never a guarantee of safety.</div>
+{% endblock %}

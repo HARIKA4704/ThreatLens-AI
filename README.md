@@ -13,7 +13,8 @@ ThreatLens AI analyses suspicious URLs **as text only**. It never opens, crawls 
 - Registration, login and logout with hashed passwords and roles
 - URL validation, and link features that never require opening the website
 - Two combined models: gradient boosting on link structure and a linear model on letter patterns
-- Risk score: 50% model probability + 50% heuristic rules, shown separately and explained
+- Recognition of official bank, payment and sign-in addresses, so real login pages are not reported as phishing
+- Risk score: 50% model probability + 50% heuristic rules, shown separately and explained. For an official address the model is not counted
 - Private investigation history with search, filters, delete, JSON export and PDF reports
 - Dashboard statistics and charts, and an admin panel
 - Optional DNS and VirusTotal lookups, off by default
@@ -127,7 +128,8 @@ The data files are listed in [dataset/README.md](dataset/README.md). The previou
 
 ### Known limitations
 
-- **False alarms:** 13.3% of safe links are marked as phishing. Real login and bank pages are affected most, for example `https://www.paypal.com/signin`.
+- **False alarms:** 13.3% of safe links are marked as phishing. Login pages of websites that are not on the official list are affected most, for example `https://moodle.org/login/index.php`.
+- **Official list:** `intelligence/official_sites.py` covers well-known services, every `.bank.in`, `.bank` and `.gov` address, and nothing else. It must be updated by hand. Real websites can still be misused by scammers.
 - **Missed phishing:** 14.5% of phishing links are not recognised by the model.
 - The benchmark is from 2020 and half of it is phishing. Real traffic looks different, so real-world accuracy will differ.
 - Wikipedia links are assumed to be safe; a few may not be.

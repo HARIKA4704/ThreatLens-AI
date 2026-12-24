@@ -43,9 +43,9 @@ def test_typing_an_address_differently_gives_the_same_prediction():
     assert len({predict_url(u, MODEL)["phishing_probability"] for u in same}) == 1
 
 
-@pytest.mark.xfail(strict=True, reason="Known limitation: real login pages use the same words as phishing links.")
-@pytest.mark.parametrize("url", ["https://www.paypal.com/signin", "https://accounts.google.com/signin"])
-def test_real_login_pages_known_limitation(url):
+@pytest.mark.xfail(strict=True, reason="Known limitation: login pages of sites that are not on the official list look like phishing.")
+@pytest.mark.parametrize("url", ["https://moodle.org/login/index.php", "https://news.ycombinator.com/login"])
+def test_unlisted_login_pages_known_limitation(url):
     assert run_investigation(url, MODEL)["risk_level"] == "Low"
 
 

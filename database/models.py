@@ -45,7 +45,7 @@ class Investigation(db.Model):
     original_url = db.Column(db.String(2048), nullable=False)
     normalized_url = db.Column(db.String(2048), nullable=False)
     domain = db.Column(db.String(255), nullable=False, index=True)
-    ml_label = db.Column(db.String(12), nullable=False)  # phishing | legitimate | unavailable
+    ml_label = db.Column(db.String(12), nullable=False)  # phishing | legitimate | official | unavailable
     ml_probability = db.Column(db.Float)  # P(phishing) 0..1, NULL if model unavailable
     heuristic_score = db.Column(db.Integer, nullable=False)
     risk_score = db.Column(db.Integer, nullable=False)

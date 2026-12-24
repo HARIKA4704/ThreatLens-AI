@@ -51,7 +51,7 @@ def history():
     if term:
         esc = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         q = q.filter(Investigation.normalized_url.ilike(f"%{esc}%", escape="\\"))
-    if label in ("phishing", "legitimate", "unavailable"):
+    if label in ("phishing", "legitimate", "official", "unavailable"):
         q = q.filter(Investigation.ml_label == label)
     if level in ("Low", "Medium", "High", "Critical"):
         q = q.filter(Investigation.risk_level == level)

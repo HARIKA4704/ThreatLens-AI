@@ -22,6 +22,7 @@ def get_stats(user_id=None, days=14):
     total = base().count()
     phishing = base().filter(Investigation.ml_label == "phishing").count()
     legit = base().filter(Investigation.ml_label == "legitimate").count()
+    official = base().filter(Investigation.ml_label == "official").count()  # recognised, so the model is not counted
     high = base().filter(Investigation.risk_level.in_(["High", "Critical"])).count()
 
     levels = {lv: 0 for lv in LEVELS}
@@ -41,8 +42,8 @@ def get_stats(user_id=None, days=14):
            .group_by(Investigation.domain).order_by(func.count().desc()).limit(5).all())
 
     return {
-        "total": total, "phishing": phishing, "legitimate": legit,
-        "unavailable": total - phishing - legit, "high_risk": high,
+        "total": total, "phishing": phishing, "legitimate": legit, "official": official,
+        "unavailable": total - phishing - legit - official, "high_risk": high,
         "risk_levels": levels,
         "activity": {"labels": labels, "values": [counts.get(l, 0) for l in labels]},
         "top_risky_domains": [{"domain": d, "count": n} for d, n in top],

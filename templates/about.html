@@ -144,6 +144,11 @@
                 {{ "{:,}".format(metrics.training_counts.safe_phiusiil) }} home pages from PhiUSIIL, and
                 {{ "{:,}".format(metrics.training_counts.safe_wikipedia) }} ordinary links cited by Simple English Wikipedia.
             </p>
+            <p>
+                <b>Official websites:</b> the model reads only wording, and real sign-in pages use the same words as fake ones.
+                Addresses that belong to well-known banks, payment and sign-in services are therefore recognised from a checked
+                list, and the model's estimate is not counted for them. Links that forward to another site are not recognised.
+            </p>
         </div>
     </section>
 
@@ -254,8 +259,8 @@
                 <li>Performance depends on the dataset and its characteristics.</li>
                 <li>High benchmark accuracy does not guarantee detection of previously unseen phishing attacks.</li>
                 <li>
-                    <b>Known false positives:</b> about 13 in 100 safe links are still marked as phishing. Real login and bank
-                    pages are affected most, because phishing links imitate their wording.
+                    <b>Known false positives:</b> about 13 in 100 safe links are still marked as phishing. Login pages of
+                    websites that are not on the list of official sites are affected most, because phishing links imitate their wording.
                 </li>
                 <li>
                     <b>Missed phishing:</b> about 15 in 100 phishing links are not recognised by the model. A low score is never

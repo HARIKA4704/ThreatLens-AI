@@ -5,7 +5,7 @@
   <form method="get" class="filters">
     <input name="q" value="{{ q }}" placeholder="Search URL…" maxlength="100">
     <select name="label"><option value="">Any prediction</option>
-      {% for v in ['phishing','legitimate'] %}<option value="{{ v }}" {{ 'selected' if label == v }}>{{ v|capitalize }}</option>{% endfor %}</select>
+      {% for v in ['phishing','legitimate','official'] %}<option value="{{ v }}" {{ 'selected' if label == v }}>{{ v|capitalize }}</option>{% endfor %}</select>
     <select name="level"><option value="">Any risk level</option>
       {% for v in ['Low','Medium','High','Critical'] %}<option {{ 'selected' if level == v }}>{{ v }}</option>{% endfor %}</select>
     <button class="btn">Filter</button> <a class="btn ghost" href="{{ url_for('investigation.history') }}">Reset</a>

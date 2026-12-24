@@ -5,6 +5,7 @@
   <div class="card stat"><small>URLs investigated</small><b>{{ stats.total }}</b></div>
   <div class="card stat"><small>Phishing predictions</small><b class="red">{{ stats.phishing }}</b></div>
   <div class="card stat"><small>Legitimate predictions</small><b class="green">{{ stats.legitimate }}</b></div>
+  <div class="card stat"><small>Official websites</small><b class="green">{{ stats.official }}</b></div>
   <div class="card stat"><small>High-risk investigations</small><b class="amber">{{ stats.high_risk }}</b></div>
 </div>
 <div id="chart-data" data-stats='{{ stats|tojson }}' hidden></div>

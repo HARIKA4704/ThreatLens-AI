@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const levels = ["Low", "Medium", "High", "Critical"];  // JSON keys arrive sorted by name; colours follow this order
     Chart.defaults.color = "#8a96c4"; Chart.defaults.borderColor = "#1f2b57";
     new Chart(document.getElementById("chart-threat"), { type: "doughnut",
-      data: { labels: ["Phishing", "Legitimate"], datasets: [{ data: [s.phishing, s.legitimate], backgroundColor: ["#ef4444", "#22c55e"], borderWidth: 0 }] },
+      data: { labels: ["Phishing", "Legitimate", "Official website"], datasets: [{ data: [s.phishing, s.legitimate, s.official], backgroundColor: ["#ef4444", "#22c55e", "#38bdf8"], borderWidth: 0 }] },
       options: { maintainAspectRatio: false } });
     new Chart(document.getElementById("chart-risk"), { type: "bar",
       data: { labels: levels, datasets: [{ label: "Investigations", data: levels.map(l => s.risk_levels[l] || 0), backgroundColor: ["#22c55e", "#f59e0b", "#f97316", "#ef4444"] }] },

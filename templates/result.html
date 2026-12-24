@@ -16,18 +16,23 @@
 <div class="grid cards">
   <div class="card stat lv-box lv-{{ inv.risk_level|lower }}"><small>Overall risk score</small><b>{{ inv.risk_score }}<i>/100</i></b><span class="badge lv-{{ inv.risk_level|lower }}">{{ inv.risk_level }} risk</span></div>
   <div class="card stat"><small>ML prediction (model output)</small>
-    <b>{{ inv.ml_label|capitalize }}</b>
-    <span class="muted">{% if inv.ml_probability is not none %}P(phishing) = {{ '%.1f'|format(inv.ml_probability*100) }}%{% else %}No trained model{% endif %}</span></div>
+    <b>{{ 'Not counted' if inv.ml_label == 'official' else inv.ml_label|capitalize }}</b>
+    <span class="muted">{% if inv.ml_probability is not none %}{{ 'Model alone:' if inv.ml_label == 'official' }} P(phishing) = {{ '%.1f'|format(inv.ml_probability*100) }}%{% else %}No trained model{% endif %}</span></div>
   <div class="card stat"><small>Heuristic indicator score</small><b>{{ inv.heuristic_score }}<i>/100</i></b><span class="muted">rule-based, explainable</span></div>
 </div>
 {% if earlier_model %}
 <div class="alert alert-warning"><b>This result came from an earlier model.</b>
   <a href="{{ url_for('investigation.investigate') }}">Check the link again</a> for an updated result.</div>
 {% endif %}
+{% set owner = inv.intel.get('domain', {}).get('official_site') %}
+{% if owner %}
+<div class="card lv-box lv-low" id="official-site"><b>Official website address.</b> It belongs to {{ owner }}. The model's estimate was not counted, because it
+  reads only wording, and real sign-in pages use the same words as fake ones. Scammers can still send links to real websites.</div>
+{% endif %}
 {% if inv.ml_label == 'phishing' and inv.heuristic_score < 25 %}
 <div class="alert alert-warning"><b>Unconfirmed: the model and the rules disagree.</b>
   The model predicts phishing, but the rule checks found few warning signs. The model can be wrong about ordinary links,
-  especially real login and bank pages. Check the address through an official channel before deciding.</div>
+  especially login pages of smaller websites. Check the address through an official channel before deciding.</div>
 {% endif %}
 <div class="card"><h3>Why this score?</h3><p>{{ inv.explanation }}</p>
   <p class="muted small">ML probability and the heuristic score are different measures; the overall score blends them. Model confidence is an estimate, not proof.</p></div>

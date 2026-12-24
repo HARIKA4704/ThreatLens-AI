@@ -120,7 +120,8 @@ def build_pdf(inv, model_info=None):
         ],
         [
             P("ML prediction", label_style),
-            P(f"{inv.ml_label.capitalize()} ({prob})")
+            P(f"Not counted: official website (model alone: {prob})" if inv.ml_label == "official"
+              else f"{inv.ml_label.capitalize()} ({prob})")
         ],
         [P("Heuristic score", label_style), P(f"{inv.heuristic_score}/100")],
         [P("Overall risk score", label_style), P(f"{inv.risk_score}/100")],

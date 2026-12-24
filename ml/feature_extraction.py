@@ -2,12 +2,14 @@
 
 IMPORTANT: nothing here ever connects to the URL. Features come from the text only.
 """
-import tldextract
 import ipaddress
 import math
 import re
 from collections import Counter
 from urllib.parse import urlsplit, urlunsplit
+
+import idna
+import tldextract
 
 SUSPICIOUS_KEYWORDS = (
     "login", "signin", "verify", "update", "secure", "account", "banking", "confirm",
@@ -36,6 +38,25 @@ FEATURE_NAMES = [
 _SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.\-]*:")
 _PORT_RE = re.compile(r"^[^/:@]+:\d+(/|$|\?|#)")
 _HOST_RE = re.compile(r"^[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?)*$")
+
+
+def _ascii_host(host):
+    """Convert an international host name as current browsers do. Raises UnicodeError if it is not valid.
+
+    Python's own "idna" codec follows an older standard that turns \u00df into ss and drops invisible joiners, so a
+    look-alike such as americanexpre\u00df.com would be analysed as the real site.
+    """
+    if host.isascii():
+        return host.encode("idna").decode("ascii")
+    try:
+        return idna.encode(host, uts46=True).decode("ascii")
+    except idna.IDNAError:
+        if any(c in host for c in "\u00df\u03c2\u200c\u200d"):
+            raise
+        old = host.encode("idna").decode("ascii")  # for example emoji names, which the newer standard refuses
+        if "xn--" not in old:
+            raise
+        return old
 
 
 def normalize_url(raw):
@@ -70,7 +91,7 @@ def normalize_url(raw):
         host_ascii = host
     except ValueError:
         try:
-            host_ascii = host.encode("idna").decode("ascii")
+            host_ascii = _ascii_host(host)
         except UnicodeError:
             return None, "Host name contains invalid characters."
         if "." not in host_ascii or not _HOST_RE.match(host_ascii) or len(host_ascii) > 253:
@@ -95,6 +116,7 @@ def is_ip(host):
 # Do not download or contact external servers during extraction.
 _domain_extractor = tldextract.TLDExtract(
     suffix_list_urls=(),
+    extra_suffixes=("bank.in",),  # each Indian bank has its own name under .bank.in
     include_psl_private_domains=True
 )
 

@@ -24,6 +24,6 @@ The first model scored 99.62% on its own dataset because every safe URL there is
 
 Testing: `python -m pytest`. [Record your own run here.]
 ## 10. Conclusion / 11. Future scope
-Pipeline, UI, security controls and tests work end to end. Replacing the first model showed that a high benchmark score can come from a shortcut in the data. Future: recognising official login pages, newer phishing data, WHOIS, MFA, sandboxing.
+Pipeline, UI, security controls and tests work end to end. Replacing the first model showed that a high benchmark score can come from a shortcut in the data. Future: newer phishing data, automatic updates of the official-site list, WHOIS, MFA, sandboxing.
 ## References
 [Add the dataset citation and papers you actually read.]

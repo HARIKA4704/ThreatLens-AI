@@ -4,6 +4,7 @@ import json
 from database.db import db
 from database.models import Investigation, ThreatIndicator
 from intelligence.domain_analysis import get_domain_info
+from intelligence.official_sites import official_site
 from intelligence.providers import get_provider_results
 from ml.feature_extraction import extract_features
 from ml.predict import predict_url
@@ -33,17 +34,19 @@ def _ind(name, category, severity, description):
     return {"name": name, "category": category, "severity": severity, "description": description}
 
 
-def build_indicators(f):
+def build_indicators(f, official=None):
     s, ok = [], []
 
     def add(cond, bad, good):
         (s if cond else ok).append(bad if cond else good)
 
+    if official:
+        ok.append(_ind("Official website", "safe", 0, f"The address belongs to {official}. It is on this app's list of official websites."))
     add(f["has_ip"], _ind("IP address as host", "suspicious", 25, "The URL uses a raw IP address instead of a domain name."),
         _ind("Domain name used", "safe", 0, "The host is a domain name, not a raw IP address."))
     add(f["has_at"], _ind("'@' in URL", "suspicious", 20, "Text before '@' is ignored by browsers and is used to disguise the real destination."),
         _ind("No '@' trick", "safe", 0, "No '@' symbol hides the real host."))
-    add(f["brand_mismatch"], _ind("Brand name in unrelated domain", "suspicious", 20, "A well-known brand name appears in the host, but the registered domain belongs to someone else."),
+    add(f["brand_mismatch"] and not official, _ind("Brand name in unrelated domain", "suspicious", 20, "A well-known brand name appears in the host, but the registered domain belongs to someone else."),
         _ind("No brand impersonation pattern", "safe", 0, "No known brand name is embedded in an unrelated domain."))
     add(f["is_shortener"], _ind("URL shortener", "suspicious", 15, "Shorteners hide the final destination."),
         _ind("Not a known shortener", "safe", 0, "The host is not a known URL-shortening service."))
@@ -74,10 +77,16 @@ def build_indicators(f):
 def run_investigation(url, model_path, config=None):
     config = config or {}
     f = extract_features(url)
-    suspicious, safe = build_indicators(f)
+    official = official_site(url)
+    suspicious, safe = build_indicators(f, official)
     heuristic = min(100, sum(i["severity"] for i in suspicious))
     ml = predict_url(url, model_path)
-    if ml:
+    if official:
+        # Real and fake sign-in pages use the same words, so the model's estimate says nothing about a confirmed owner.
+        overall = round((1 - ML_WEIGHT) * heuristic)
+        if ml:
+            ml = {**ml, "label": "official"}
+    elif ml:
         overall = round(ML_WEIGHT * ml["phishing_probability"] * 100 + (1 - ML_WEIGHT) * heuristic)
     else:
         overall = heuristic
@@ -86,7 +95,13 @@ def run_investigation(url, model_path, config=None):
 
     top = sorted(suspicious, key=lambda i: -i["severity"])[:3]
     parts = [f"Overall risk score {overall}/100 ({level})."]
-    if ml:
+    if official:
+        parts.append(f"This is an official website address: it belongs to {official}.")
+        if ml:
+            parts.append(f"The ML model ({ml['model_name']}) alone estimated {ml['phishing_probability']*100:.1f}%, but this was not "
+                         "counted, because it reads only wording and real sign-in pages use the same words as fake ones.")
+        parts.append(f"Rule-based indicators contribute {heuristic}/100 at half weight.")
+    elif ml:
         parts.append(f"The ML model ({ml['model_name']}) estimates a {ml['phishing_probability']*100:.1f}% probability of phishing "
                      "(a model output, not a certainty).")
         parts.append(f"Rule-based indicators contribute {heuristic}/100; the overall score is {int(ML_WEIGHT*100)}% ML probability + "
@@ -95,13 +110,18 @@ def run_investigation(url, model_path, config=None):
         parts.append("No trained model was found, so the score uses rule-based indicators only.")
     parts.append("Main reasons: " + "; ".join(i["name"] for i in top) + "." if top else "No suspicious indicators were triggered.")
     parts.append("A low score does not guarantee the URL is safe.")
+    advice = RECOMMENDATIONS[level]
+    if official and level == "Low":
+        advice = ["Before signing in, check that your browser's address bar shows exactly this address.",
+                  "Never share a password, PIN or one-time code because a message or caller asked for it, even on a real website."]
 
     intel = {"domain": get_domain_info(url, config.get("ENABLE_DNS_LOOKUP", False)),
              "providers": get_provider_results(url, config)}
+    intel["domain"]["official_site"] = official
     return {
         "ml": ml, "features": f, "indicators": suspicious + safe, "heuristic_score": heuristic,
         "risk_score": overall, "risk_level": level, "explanation": " ".join(parts),
-        "recommendations": RECOMMENDATIONS[level], "intel": intel,
+        "recommendations": advice, "intel": intel,
     }
 
 

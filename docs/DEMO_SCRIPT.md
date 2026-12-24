@@ -6,4 +6,4 @@
 5. **Edge cases (30s)** – submit `javascript:alert(1)` → rejected.
 6. **Dashboard & history (45s)** – charts built from real rows; search/filter; export JSON; download PDF.
 7. **Admin (30s)** – role management, activity log, 403 for normal users.
-8. **Honest limitations (30s)** – 86.1% on an independent test, 13.3% false alarms. Then investigate `https://www.paypal.com/signin` and show the "model and rules disagree" notice: real login pages use the same words as phishing.
+8. **Honest limitations (30s)** – 86.1% on an independent test, 13.3% false alarms. Then investigate `https://www.paypal.com/signin` (recognised as official) and `https://moodle.org/login/index.php` (flagged, "model and rules disagree"): login pages use the same words as phishing, so only known owners can be recognised.
